@@ -2,6 +2,7 @@ node_modules/
 .next/
 next-env.d.ts
 out/
+out-private/
 .turbo/
 coverage/
 test-results/
@@ -20,5 +21,7 @@ playwright-report/
 *.mp3
 *.ogg
 .local/
+supabase/.temp/
+supabase/.branches/
 apps/web/public/whisper/
 apps/web/public/wake/

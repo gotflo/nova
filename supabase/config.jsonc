@@ -1,0 +1,24 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "nova-private",
+  "api": { "enabled": true, "port": 54321, "schemas":["public"], "auto_expose_new_tables": false },
+  "db": { "port": 54322, "major_version": 17, "seed": { "enabled": false } },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:4174",
+    "jwt_expiry": 3600,
+    "enable_signup": false,
+    "enable_anonymous_sign_ins": false,
+    "email": { "enabled":true }
+  },
+  "analytics": { "enabled":false },
+  "functions": {
+    "nova": {
+      // Le point d'entrée doit accepter le premier défi Turnstile, sans utilisateur connecté.
+      // L'API contrôle le JWT côté Auth, puis la RPC vérifie la session et les politiques RLS.
+      "verify_jwt": false,
+      "entrypoint": "./functions/nova/index.ts",
+      "import_map": "./functions/nova/deno.json"
+    }
+  }
+}

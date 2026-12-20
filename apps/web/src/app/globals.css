@@ -150,6 +150,7 @@ nav {
   display: grid;
   gap: 7px;
 }
+nav a,
 nav button,
 .install {
   display: flex;
@@ -166,6 +167,7 @@ nav button svg {
   width: 20px;
   height: 20px;
 }
+nav a:hover,
 nav button:hover,
 .install:hover {
   background: #ffffff12;

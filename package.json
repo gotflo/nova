@@ -1,19 +1,28 @@
 {
   "name": "nova",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "engines": {
     "node": "^24.15.0"
   },
   "scripts": {
+    "build:private": "pnpm --filter @nova/web run build:private",
+    "preview:private": "pnpm --filter @nova/private-api run start",
+    "test:api": "pnpm --filter @nova/private-api run test",
+    "e2e:private": "pnpm --filter @nova/web run e2e:private",
+    "check:edge": "deno check --config supabase/functions/nova/deno.json supabase/functions/nova/index.ts",
     "dev": "pnpm --filter @nova/web run dev",
     "build": "pnpm --filter @nova/web run build",
     "preview": "pnpm --filter @nova/web run preview",
     "preview:https": "pnpm --filter @nova/web run preview:https",
     "lint": "pnpm --filter @nova/web run lint",
-    "typecheck": "pnpm --filter @nova/web run typecheck",
-    "test": "pnpm --filter @nova/web run test",
+    "typecheck": "pnpm --filter @nova/web run typecheck && pnpm --filter @nova/private-api run typecheck",
+    "test": "pnpm --filter @nova/web run test && pnpm test:api",
     "e2e": "pnpm --filter @nova/web run e2e"
+  },
+  "devDependencies": {
+    "deno": "2.9.9",
+    "supabase": "3.7.0"
   }
 }

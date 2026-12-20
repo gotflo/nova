@@ -5,6 +5,7 @@ import {
   ArrowUp,
   AudioLines,
   CalendarDays,
+  CircleUserRound,
   CheckSquare,
   CircleHelp,
   Download,
@@ -33,6 +34,8 @@ import { Summary, SampleContent } from "@/components/preview";
 import { Modal } from "@/components/modal";
 import { Profile } from "@/components/profile";
 import { VoiceSession, localFrenchVoice } from "@/voice/session";
+import { accessMode } from "@/auth/client";
+import Link from "next/link";
 
 const nav: [Section, LucideIcon][] = [
   ["today", House],
@@ -220,6 +223,12 @@ export default function Home() {
         ))}
       </nav>
       <nav className="tools" aria-label="Assistant">
+        {accessMode !== "disabled" && (
+          <Link href="/espace/" prefetch={false} onClick={() => session.dispose()}>
+            <CircleUserRound size={20} />
+            {accessMode === "private" ? "Mon espace" : "Espace démo"}
+          </Link>
+        )}
         <button onClick={() => open("settings")}>
           <Settings2 />
           Réglages

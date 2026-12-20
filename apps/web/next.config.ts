@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   output: "export",
+  trailingSlash: true,
+  ...(process.env.NEXT_PUBLIC_NOVA_MODE === "private" ? { distDir: "out-private" } : {}),
   devIndicators: false,
   transpilePackages: ["@nova/contracts"],
   poweredByHeader: false,

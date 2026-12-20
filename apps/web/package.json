@@ -1,12 +1,14 @@
 {
   "name": "@nova/web",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "prepare:assets": "node scripts/whisper-assets.mjs && node scripts/wake-assets.mjs",
     "dev": "pnpm prepare:assets && next dev --webpack --hostname localhost",
-    "build": "pnpm prepare:assets && next build --webpack",
+    "build": "pnpm prepare:assets && node scripts/export.mjs",
+    "build:private": "pnpm prepare:assets && node scripts/export.mjs --private",
+    "e2e:private": "node scripts/test-private.mjs",
     "preview": "node scripts/preview.mjs",
     "preview:https": "node scripts/preview.mjs --https",
     "typecheck": "tsc --noEmit",
