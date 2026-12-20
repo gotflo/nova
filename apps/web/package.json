@@ -1,0 +1,51 @@
+{
+  "name": "@nova/web",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "prepare:assets": "node scripts/whisper-assets.mjs && node scripts/wake-assets.mjs",
+    "dev": "pnpm prepare:assets && next dev --webpack --hostname localhost",
+    "build": "pnpm prepare:assets && next build --webpack",
+    "preview": "node scripts/preview.mjs",
+    "preview:https": "node scripts/preview.mjs --https",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "eslint src tests",
+    "format": "prettier --write src tests scripts *.config.* public/pcm-worklet.js public/sw.js",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "@fontsource/cormorant-garamond": "5.3.1",
+    "@huggingface/transformers": "3.8.1",
+    "@nova/contracts": "workspace:*",
+    "@tensorflow-models/speech-commands": "0.5.4",
+    "@tensorflow/tfjs": "3.21.0",
+    "@tensorflow/tfjs-core": "3.21.0",
+    "@tensorflow/tfjs-data": "3.21.0",
+    "@tensorflow/tfjs-layers": "3.21.0",
+    "lucide-react": "1.94.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "24",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.4",
+    "eslint-config-next": "16.5.3",
+    "jsdom": "31.3.0",
+    "prettier": "3.6.2",
+    "sharp": "0.34.5",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

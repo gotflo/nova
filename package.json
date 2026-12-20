@@ -1,0 +1,19 @@
+{
+  "name": "nova",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": "^24.15.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @nova/web run dev",
+    "build": "pnpm --filter @nova/web run build",
+    "preview": "pnpm --filter @nova/web run preview",
+    "preview:https": "pnpm --filter @nova/web run preview:https",
+    "lint": "pnpm --filter @nova/web run lint",
+    "typecheck": "pnpm --filter @nova/web run typecheck",
+    "test": "pnpm --filter @nova/web run test",
+    "e2e": "pnpm --filter @nova/web run e2e"
+  }
+}

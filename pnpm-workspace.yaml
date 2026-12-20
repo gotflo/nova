@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  core-js: false
+  protobufjs: false
+  sharp: true
+  onnxruntime-node: false
+  unrs-resolver: true
+  esbuild: true
+  '@tensorflow/tfjs-node': false
