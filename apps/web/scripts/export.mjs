@@ -41,7 +41,7 @@ if (edge) {
   writeFileSync(file, headers);
 }
 
-// D16. Vérifier l’export lui-même, sans inscrire les valeurs sensibles dans le rapport.
+// D16. Vérifier l'export lui-même, sans inscrire les valeurs sensibles dans le rapport.
 const directory = local ? "out-private" : "out";
 const disallowed = [
   "a@example.test",
@@ -62,12 +62,12 @@ for (const name of readdirSync(directory, { recursive: true })) {
   const info = statSync(path);
   if (!info.isFile()) continue;
   if (info.size > 25 * 1024 * 1024 || /\.(wav|ogg|mp3|m4a|webm|gguf|key|pem|env)$/i.test(name))
-    throw Error("Fichier incompatible avec le déploiement · " + name);
+    throw Error("Fichier incompatible avec le déploiement : " + name);
   if (/\.(html|js|txt|json|css|mjs|webmanifest)$/.test(name)) {
     const text = readFileSync(path, "utf8");
     if (disallowed.some((value) => text.includes(value)))
-      throw Error("Valeur serveur ou de recette détectée · " + name);
+      throw Error("Valeur serveur ou de recette détectée : " + name);
   }
   files++;
 }
-console.log("Contrôle D16 · " + files + " fichiers contrôlés dans " + directory);
+console.log("Contrôle D16 : " + files + " fichiers contrôlés dans " + directory);

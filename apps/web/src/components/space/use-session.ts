@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { accessMode, getSpace, logout, type Space } from "@/auth/client";
+import { forget, keepFor } from "./keep";
 
 type State =
   | { view: "checking" | "unavailable" | "signing-out" | "retry-logout" }
@@ -35,6 +36,7 @@ export function useSession() {
     try {
       const space = await getSpace();
       if (id !== epoch.current || document.hidden) return;
+      if (space) keepFor(space.profile.user_id);
       setState((previous) => {
         if (space) return { view: "space", space };
         return {
@@ -43,7 +45,9 @@ export function useSession() {
         };
       });
     } catch {
-      if (id === epoch.current) setState({ view: "unavailable" });
+      // Une relecture manquée ne ferme pas l'espace : la suivante remettra tout à jour.
+      if (id === epoch.current)
+        setState((previous) => (previous.view === "space" ? previous : { view: "unavailable" }));
     }
   }, [invalidate]);
 
@@ -71,6 +75,7 @@ export function useSession() {
       );
     }
     function receive(signal: unknown) {
+      if (signal === "pending" || signal === "signed-out") forget();
       if (signal === "pending") reset({ view: "retry-logout" });
       if (signal === "signed-out") reset({ view: "login", message: "Session fermée." });
     }
@@ -85,6 +90,7 @@ export function useSession() {
     window.addEventListener("pagehide", pageHide);
     window.addEventListener("pageshow", pageShow);
     document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("online", check);
     const initial = window.setTimeout(check, 0);
     return () => {
       window.clearTimeout(initial);
@@ -95,6 +101,7 @@ export function useSession() {
       window.removeEventListener("pagehide", pageHide);
       window.removeEventListener("pageshow", pageShow);
       document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("online", check);
     };
   }, [check, invalidate]);
 
@@ -119,6 +126,7 @@ export function useSession() {
   async function signOut() {
     invalidate();
     blocking.current = true;
+    forget();
     flushSync(() => setState({ view: "signing-out" }));
     notify("pending");
     try {
@@ -136,8 +144,9 @@ export function useSession() {
     async (request: () => Promise<Space>) => {
       const id = invalidate();
       const space = await request();
-      if (id === epoch.current && !document.hidden && !signOutPending())
-        setState({ view: "space", space });
+      if (id !== epoch.current || document.hidden || signOutPending()) return;
+      keepFor(space.profile.user_id);
+      setState({ view: "space", space });
     },
     [invalidate],
   );

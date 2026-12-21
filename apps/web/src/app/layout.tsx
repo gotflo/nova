@@ -1,22 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/manrope/wght.css";
-import "@fontsource/cormorant-garamond/latin-600.css";
-import "@fontsource/cormorant-garamond/latin-600-italic.css";
+import "@fontsource-variable/alegreya/wght.css";
+import "@fontsource-variable/alegreya/wght-italic.css";
+import "@fontsource/alegreya-sans/latin-400.css";
+import "@fontsource/alegreya-sans/latin-500.css";
+import "@fontsource/alegreya-sans/latin-700.css";
+import { Offline } from "@/components/offline";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "NOVA · Assistant personnel",
-  description: "Essaie la commande vocale en français avec une transcription sur ton appareil.",
+  title: "NOVA, ta journée de vive voix",
+  description: "Commande vocale en français, avec une transcription faite sur ton appareil.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/nova-192.png", apple: "/nova-180.png" },
   appleWebApp: { capable: true, title: "NOVA" },
 };
-export const viewport: Viewport = { themeColor: "#103b3c", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#4a2f18", viewportFit: "cover" };
 
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr-CA">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Offline />
+      </body>
     </html>
   );
 }

@@ -16,7 +16,7 @@ class WorkerDouble {
   }
 }
 
-describe("Whisper sur l’appareil", () => {
+describe("Whisper sur l'appareil", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.stubGlobal("Worker", WorkerDouble);
@@ -61,7 +61,7 @@ describe("Whisper sur l’appareil", () => {
     expect(worker.terminate).toHaveBeenCalledOnce();
   });
 
-  it("arrête le chargement sans réveiller le client après l’annulation", async () => {
+  it("arrête le chargement sans réveiller le client après l'annulation", async () => {
     const whisper = createTranscriber();
     const report = vi.fn();
     const loading = whisper.prepare(report);

@@ -1,6 +1,8 @@
 import { createSupabase } from "../../../supabase/functions/_shared/supabase.ts";
 import { staticHandler } from "../../web/scripts/static.mjs";
+import { assistant } from "./assistant.ts";
 import { fixtures, getAccounts } from "./fixture.ts";
+import { ollama } from "./ollama.ts";
 import { privateServer } from "./serve.ts";
 
 const port = Number(process.env.NOVA_PORT || 4174);
@@ -27,9 +29,18 @@ const fixture = url
       })
     : await fixtures(await getAccounts(), true);
 const gateway = fixture?.gateway ?? createSupabase({ url: url!, key: key! });
-const server = privateServer(gateway, staticHandler("out-private"));
+// La recette du navigateur remplace le modèle par des plans fixes, jamais ailleurs.
+const planner =
+  test && process.env.NOVA_TEST_PLANNER === "1"
+    ? (await import("../tests/planner.ts")).planner
+    : ollama();
+const server = privateServer(
+  gateway,
+  staticHandler("out-private"),
+  assistant(gateway, planner),
+);
 server.listen(port, "127.0.0.1", () => {
-  console.log("NOVA · http://127.0.0.1:" + port + "/espace/");
+  console.log("NOVA : http://127.0.0.1:" + port + "/espace/");
   console.log(
     fixture
       ? "Comptes de recette dans .local/comptes-recette.json"

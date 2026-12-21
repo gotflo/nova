@@ -1,7 +1,7 @@
 import { commandText, type Section } from "@nova/contracts";
 
 export const titles = {
-  today: "Aujourd’hui",
+  today: "Aujourd'hui",
   tasks: "Tâches",
   events: "Agenda",
   notes: "Notes",
@@ -23,6 +23,8 @@ export function normalize(text: string) {
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
+    .replaceAll("œ", "oe")
+    .replaceAll("æ", "ae")
     .replace(/[^a-z0-9$]+/g, " ")
     .trim();
 }
@@ -45,10 +47,10 @@ export function previewCommand(value: string): Preview | undefined {
     /\b(douze|12) dollars et (cinquante|50) (sous|cents)\b/.test(query) ||
     /\b12[,.]50\s*(?:\$|dollars?\b)/i.test(text)
   ) {
-    return { text, feedback: "Montant repéré · 12,50 $ CA. Aucune dépense enregistrée." };
+    return { text, feedback: "Montant repéré : 12,50 $ CA. Aucune dépense enregistrée." };
   }
   if (/\bdemain a (18 ?h( ?00)?|dix huit heures)\b(?! \d)/.test(query)) {
-    return { text, feedback: "Horaire repéré · demain à 18 h. Aucun rendez-vous créé." };
+    return { text, feedback: "Horaire repéré : demain à 18 h. Aucun rendez-vous créé." };
   }
   return {
     text,

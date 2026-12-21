@@ -71,7 +71,7 @@ afterEach(() => {
 });
 
 describe("Cycle de vie du micro simulé", () => {
-  it("n’ouvre aucune piste hors d’un contexte sécurisé", async () => {
+  it("n'ouvre aucune piste hors d'un contexte sécurisé", async () => {
     const { request } = simulatedMicrophone();
     vi.stubGlobal("isSecureContext", false);
     await expect(startCapture().result).rejects.toThrow("HTTPS");
@@ -124,7 +124,7 @@ describe("Cycle de vie du micro simulé", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("ne fournit aucun son lors d’une annulation en pleine phrase", async () => {
+  it("ne fournit aucun son lors d'une annulation en pleine phrase", async () => {
     const { track, port } = simulatedMicrophone();
     const capture = startCapture();
     await vi.advanceTimersByTimeAsync(0);

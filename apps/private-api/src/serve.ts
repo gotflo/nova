@@ -7,12 +7,14 @@ import { Readable } from "node:stream";
 import {
   createApi,
   type Gateway,
+  type LocalHandler,
 } from "../../../supabase/functions/_shared/api.ts";
 
 /** Un seul hôte local pour la PWA et l'API, aucun port PostgreSQL exposé. */
 export function privateServer(
   gateway: Gateway,
   serveStatic?: (req: IncomingMessage, res: ServerResponse) => void,
+  local?: LocalHandler,
 ) {
   let handle: ReturnType<typeof createApi>;
   let recent: number[] = [];
@@ -31,7 +33,7 @@ export function privateServer(
       return res.writeHead(404).end();
     }
     const origin = "http://127.0.0.1:" + addr.port;
-    handle ??= createApi({ gateway, publicDemo: false, origin });
+    handle ??= createApi({ gateway, publicDemo: false, origin, local });
     try {
       const headers = new Headers();
       for (const [key, value] of Object.entries(req.headers)) {

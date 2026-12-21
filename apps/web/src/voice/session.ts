@@ -3,7 +3,14 @@ import { createTranscriber } from "./whisper";
 import { createWakeDetector } from "./wake";
 import type { Phrase } from "./wake/profile";
 
-type Stage = "off" | "starting" | "standby" | "listening" | "loading" | "transcribing" | "speaking";
+export type Stage =
+  | "off"
+  | "starting"
+  | "standby"
+  | "listening"
+  | "loading"
+  | "transcribing"
+  | "speaking";
 type Snapshot = {
   stage: Stage;
   level: number;
@@ -29,7 +36,7 @@ function chime() {
     osc.stop(t + 0.13);
     window.setTimeout(() => void context.close().catch(() => {}), 300);
   } catch {
-    /* Le texte et la sphère restent visibles sans sortie audio. */
+    /* Le titre et les fils de voix restent visibles sans sortie audio. */
   }
 }
 
@@ -59,7 +66,7 @@ export class VoiceSession {
   setPhrase(phrase: Phrase) {
     this.phrase = phrase;
   }
-  constructor(private onText: (text: string) => string) {}
+  constructor(private onText: (text: string) => string | Promise<string>) {}
 
   get = () => this.snapshot;
   subscribe = (listener: () => void) => {
@@ -179,7 +186,7 @@ export class VoiceSession {
       if (!("pcm" in result)) {
         if (result.reason === "limit")
           return this.rest(id, "Limite de 15 secondes. Dicte une phrase plus courte.");
-        return this.rest(id, "Je n’ai rien entendu. Réessaie ou écris ta demande.");
+        return this.rest(id, "Je n'ai rien entendu. Réessaie ou écris ta demande.");
       }
       this.audio = result.pcm;
       this.set({ level: 0 });
@@ -194,7 +201,11 @@ export class VoiceSession {
       if (!this.live(id)) return;
       this.set({ transcriptMs: Math.round(performance.now() - start) });
       if (!text) return this.rest(id, "Aucun mot reconnu. Réessaie ou écris ta demande.");
-      const feedback = this.onText(text);
+      // Le micro reste coupé pendant la commande. Une déconnexion ou un dialogue
+      // de confirmation doit aussi empêcher la lecture et le retour en veille.
+      this.set({ stage: "off" });
+      const feedback = await this.onText(text);
+      if (!this.live(id)) return;
       const voice = this.readAloud && localFrenchVoice();
       if (!voice) return this.rest(id);
       const utterance = new SpeechSynthesisUtterance(feedback);
@@ -207,9 +218,13 @@ export class VoiceSession {
         void this.rest(id);
       };
       utterance.onend = utterance.onerror = done;
-      this.speechTimeout = window.setTimeout(() => {
-        if (this.live(id)) this.cancel("Lecture interrompue.");
-      }, 20_000);
+      this.speechTimeout = window.setTimeout(
+        () => {
+          if (this.live(id)) this.cancel("Lecture interrompue.");
+          // Une longue note se lit jusqu'au bout : environ quatorze signes par seconde.
+        },
+        12_000 + feedback.length * 110,
+      );
       window.speechSynthesis.speak(utterance);
     } catch (error) {
       this.fail(id, error);

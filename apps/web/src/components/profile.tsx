@@ -32,7 +32,7 @@ export function Profile({
   async function perform(task: WakeLabel | "train" | "clear") {
     if (busy) return;
     setError("");
-    setActivity("Préparation…");
+    setActivity("Préparation...");
     try {
       if (task === "clear") {
         await trainer.clear();
@@ -40,7 +40,7 @@ export function Profile({
         setCounts({ nova: 0, "ok-nova": 0, other: 0, noise: 0 });
         setConsent(false);
       } else if (task === "train") {
-        await trainer.train((p) => setActivity(`Entraînement · ${p} %`));
+        await trainer.train((p) => setActivity(`Entraînement, ${p} %`));
         onChange(true);
       } else {
         await trainer.collect(task, () => setActivity(examples[task] + " maintenant !"));
@@ -61,7 +61,7 @@ export function Profile({
         </p>
         <p>
           La veille utilise le micro tant que NOVA reste au premier plan. Attends le signal après le mot
-          d’activation, puis dicte ta demande.
+          d'activation, puis dicte ta demande.
         </p>
         <button className="primary" onClick={onActivate}>
           Activer la veille
@@ -76,7 +76,7 @@ export function Profile({
   return (
     <>
       <p>
-        Apprends à NOVA à reconnaître ton appel. Fais trois prises d’environ une seconde par ligne.
+        Apprends à NOVA à reconnaître ton appel. Fais trois prises d'environ une seconde par ligne.
         Touche le micro, puis attends le signal visuel.
       </p>
       <label className="checkline">
@@ -87,7 +87,7 @@ export function Profile({
           onChange={(e) => setConsent(e.target.checked)}
         />
         <span>
-          J’accepte d’utiliser le micro pour cet entraînement. Seul le profil appris sera conservé sur
+          J'accepte d'utiliser le micro pour cet entraînement. Seul le profil appris sera conservé sur
           cet appareil. Aucun enregistrement ne sera envoyé.
         </span>
       </label>
@@ -98,7 +98,7 @@ export function Profile({
             <button
               className="secondary"
               disabled={!consent || busy || counts[label] >= MIN_EXAMPLES}
-              aria-label={`Enregistrer · ${examples[label]}`}
+              aria-label={`Enregistrer : ${examples[label]}`}
               onClick={() => perform(label)}
             >
               {counts[label] >= MIN_EXAMPLES ? <Check size={17} /> : <Mic size={17} />} {counts[label]}/
@@ -107,7 +107,11 @@ export function Profile({
           </div>
         ))}
       </div>
-      <p className="training-status" role="status">
+      <p
+        className="training-status"
+        role="status"
+        data-done={(complete && !error && !activity) || undefined}
+      >
         {error || activity || (complete ? "Prises terminées." : "Micro coupé")}
       </p>
       <button

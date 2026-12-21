@@ -54,7 +54,7 @@ afterEach(() => {
 });
 
 describe("Veille locale", () => {
-  it("refuse la veille sans profil et l’entraînement sans exemples, sans ouvrir le micro", async () => {
+  it("refuse la veille sans profil et l'entraînement sans exemples, sans ouvrir le micro", async () => {
     const detector = createWakeDetector();
     await detector.prepare();
     await expect(detector.start(vi.fn())).rejects.toThrow("Configure");
@@ -75,7 +75,7 @@ describe("Veille locale", () => {
     expect(classify(input, { ...detectorProfile, bias: [0, 10, 0, 0] }, "ok-nova")).toBe("ok-nova");
   });
 
-  it("attend deux fenêtres, coupe le micro avant de réveiller et permet l’effacement", async () => {
+  it("attend deux fenêtres, coupe le micro avant de réveiller et permet l'effacement", async () => {
     saveProfile(detectorProfile);
     const detector = createWakeDetector();
     const onDetected = vi.fn(() => expect(track.stop).toHaveBeenCalledOnce());

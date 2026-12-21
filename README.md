@@ -1,27 +1,56 @@
-# NOVA · Assistant vocal en français
+# NOVA, assistant vocal en français
 
-**Dis « Nova », attends le signal, puis demande « Ouvre mes notes ».** NOVA reconnaît le mot d’activation, transcrit ta voix et ouvre un aperçu dans le navigateur. L’audio reste sur ton appareil.
+**Dis « Nova », attends le signal, puis parle comme d'habitude.** NOVA note tes tâches, tes idées, tes dépenses et tes rendez-vous, les retrouve et fait les totaux. Ta voix reste sur ton appareil, et la compréhension se fait sur ton propre ordinateur.
 
-[Démo locale](#lancer-nova) · [Espace personnel](#essayer-les-deux-comptes-de-recette) · [Version mobile](docs/apercus/mobile.png) · [Thème sombre](docs/apercus/sombre.png) · [Cahier des charges](docs/NOVA-cahier-des-charges.pdf)
+![Accueil de NOVA : commande vocale, saisie et feuille de la journée](docs/apercus/accueil.webp)
 
-![Accueil de NOVA avec commande vocale, saisie et aperçu de la journée](docs/apercus/accueil.png)
+## Sommaire
 
-## Ce que tu peux essayer
+1. [Ce que tu peux demander](#1-ce-que-tu-peux-demander)
+2. [Aperçus](#2-aperçus)
+3. [Lancer NOVA](#3-lancer-nova)
+4. [Ouvrir ton espace](#4-ouvrir-ton-espace)
+5. [La voix et le mot d'activation](#5-la-voix-et-le-mot-dactivation)
+6. [Architecture](#6-architecture)
+7. [Principes](#7-principes)
+8. [Vérifier le projet](#8-vérifier-le-projet)
+9. [Limites connues](#9-limites-connues)
+10. [Ce qui reste à faire](#10-ce-qui-reste-à-faire)
+11. [Documents](#11-documents)
 
-NOVA est une **PWA** installable. L’accueil vocal fonctionne sans compte, sans clé API et sans service d’inférence payant. La transcription et la détection du mot d’activation s’exécutent dans le navigateur. Quelques règles locales permettent de tester la navigation, les dates et les montants sur des données fictives. La phase 2 ajoute un espace personnel en lecture seule et une démo anonyme configurable.
+## 1. Ce que tu peux demander
 
-| Dis ou écris | Résultat attendu |
+| Dis ou écris | Ce que fait NOVA |
 | --- | --- |
-| « Ouvre mes notes » | Affichage de deux notes d’exemple |
-| « Nova, ouvre les dépenses » | Aperçu du total et des postes de dépense |
-| « Douze dollars et cinquante sous » | Affichage de 12,50 $ CA, sans écriture |
-| « Demain à dix-huit heures » | Affichage de l’heure reconnue, sans création d’événement |
+| « Rappelle-moi d'appeler Marc demain » | Ajoute la tâche avec son échéance |
+| « Rajoute lait, pain et beurre à ma liste d'épicerie » | Complète la note, une ligne par article |
+| « Douze piastres et demie de taxi » | Inscrit 12,50 $ dans les dépenses du jour |
+| « C'était plutôt 15 $ » | Corrige la dernière dépense |
+| « Planifie un café avec Léa demain à 14 h » | Réserve 30 minutes, ou propose la prochaine place libre |
+| « Décale-le d'une heure » | Déplace le rendez-vous sans changer sa durée |
+| « Combien j'ai dépensé en épicerie ce mois-ci ? » | Donne le total calculé par la base |
+| « C'est quoi mon prochain rendez-vous ? » | Répond et ouvre l'agenda au bon jour |
+| « Suis-je libre demain après-midi ? » | Répond oui, ou nomme ce qui occupe ce moment |
+| « Qu'est-ce qui presse ? » | Nomme les tâches en retard, puis les priorités élevées |
+| « Annule » | Défait la dernière action |
 
-Les cases des tâches se cochent en mémoire. Recharger la page réinitialise les données d’exemple. Le thème et le profil vocal personnalisé peuvent rester sur l’appareil.
+Tout se fait aussi à la main : chaque rubrique a son formulaire, qui marche même si le modèle est arrêté. L'accueil public, lui, montre les mêmes gestes sur une journée fictive, sans compte.
 
-## Lancer NOVA
+## 2. Aperçus
 
-Utilise **Node.js 24** et **pnpm 11**. Les versions de référence sont indiquées dans [`.node-version`](.node-version) et [`package.json`](package.json). La première installation nécessite une connexion Internet.
+| Agenda de la semaine | Dépenses du mois |
+| --- | --- |
+| ![Agenda de la semaine](docs/apercus/agenda.webp) | ![Dépenses du mois par catégorie](docs/apercus/depenses.webp) |
+
+| Notes | Choix entre deux tâches du même nom |
+| --- | --- |
+| ![Notes et recherche](docs/apercus/notes.webp) | ![NOVA demande de quelle tâche il s'agit](docs/apercus/taches.webp) |
+
+[Version mobile](docs/apercus/mobile.webp), [thème sombre](docs/apercus/sombre.webp) et [écran de connexion](docs/apercus/connexion.webp).
+
+## 3. Lancer NOVA
+
+Il faut **Node.js 24** et **pnpm 11**. Les versions exactes sont dans [`.node-version`](.node-version) et [`package.json`](package.json). La première installation demande une connexion Internet.
 
 ```sh
 git clone https://github.com/gotflo/nova.git
@@ -30,97 +59,120 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Ouvre [localhost:3000](http://localhost:3000) pour développer. Pour tester le manifeste, le service worker et les en-têtes de l’export, utilise la version de production.
+Ouvre [localhost:3000](http://localhost:3000) pour développer. Pour essayer l'application installable, avec son service worker et ses en-têtes de sécurité, prends la version de production :
 
 ```sh
 pnpm build
 pnpm preview
 ```
 
-L’aperçu s’ouvre sur [127.0.0.1:4173](http://127.0.0.1:4173). L’export statique se trouve dans `apps/web/out`. Le serveur local écoute par défaut sur cet ordinateur uniquement.
+Elle s'ouvre sur [127.0.0.1:4173](http://127.0.0.1:4173). Le serveur n'écoute que cet ordinateur.
 
-### Essayer les deux comptes de recette
+## 4. Ouvrir ton espace
 
-Après l’installation, lance la version privée pour tester une vraie session locale, l’isolation des comptes et la déconnexion. Les migrations PostgreSQL sont appliquées dans PGlite. Les identités de recette sont fictives. Cette configuration ne demande ni Docker ni clé Supabase.
+La version privée fonctionne avec une base PostgreSQL embarquée, gardée sur ton disque. Elle ne demande ni Docker ni clé d'API. Ses deux comptes servent aux essais : garde-y des données fictives.
 
-```sh
-pnpm build:private
-pnpm preview:private
-```
+1. Installe [Ollama](https://ollama.com) et un modèle :
 
-Ouvre [Mon espace](http://127.0.0.1:4174/espace/). Au premier lancement, le serveur génère deux mots de passe distincts dans `.local/comptes-recette.json`, un fichier local exclu de Git. Le champ `a` correspond à `a@example.test` et le champ `b` à `b@example.test`.
+   ```sh
+   ollama pull qwen3.5:4b
+   ```
 
-1. Connecte-toi avec A. Dans Notes, vérifie « Repère A ». Dans Tâches, vérifie « Dossier Azur ».
-2. Actualise la page, déconnecte-toi puis utilise le bouton Retour. La note doit rester invisible.
-3. Connecte-toi avec B. Ses deux listes sont vides. Tape « Ouvre mes notes » pour vérifier la navigation dans cet espace.
+2. Construis puis lance la version privée :
 
-L’export privé `apps/web/out-private` reste local. Pour configurer Supabase Auth ou la démonstration publique protégée par Turnstile, consulte le [guide de phase 2](docs/phase-2.md).
+   ```sh
+   pnpm build:private
+   pnpm preview:private
+   ```
 
-### Première commande vocale
+3. Ouvre [Mon espace](http://127.0.0.1:4174/espace/). Au premier lancement, deux comptes d'essai sont créés. Leurs mots de passe se trouvent dans `.local/comptes-recette.json`, un fichier exclu de Git : le champ `a` pour `a@example.test`, le champ `b` pour `b@example.test`.
 
-1. Lance **Réglages → Préparer Whisper** pour télécharger les fichiers à l’avance, ou touche directement **Parler**. Prévois environ 102 Mo au premier usage, dont 76,9 Mo de poids quantifiés. La mise en cache dépend du navigateur.
-2. Autorise le micro et attends « Je t’écoute ». Dicte une phrase, puis fais une pause de 1,2 seconde ou touche **Terminer**. La capture s’arrête au bout de 5 secondes de silence initial ou de 15 secondes au total.
-3. Consulte le texte et le résultat. Les durées du chargement et de la transcription sont visibles dans **Réglages**. Si le micro est refusé, le champ de saisie reste disponible.
+Sans Ollama, l'espace s'ouvre quand même. Seule la commande par phrase est indisponible. Pour utiliser Supabase à la place de la base embarquée, suis le [guide de l'API privée](apps/private-api/README.md).
 
-### Personnaliser le mot d’activation
+## 5. La voix et le mot d'activation
 
-Choisis **Activer la veille** et donne ton accord. Enregistre trois exemples de chaque catégorie, soit « Nova », « OK Nova », des mots proches et le bruit ambiant. Entraîne le profil, puis active la veille. Choisis le mot à tester dans **Réglages**.
+1. Touche **Parler**. Au premier usage, le navigateur télécharge Whisper (environ 102 Mo). Tu peux le faire à l'avance dans les réglages.
+2. Autorise le micro, attends « Je t'écoute » et parle. Une pause de 1,2 seconde termine la phrase. La capture s'arrête après 5 secondes de silence au départ, ou 15 secondes au total.
+3. Le texte entendu et la réponse s'affichent. Si le micro est refusé, la saisie au clavier fait la même chose.
 
-Le détecteur est expérimental. La veille fonctionne uniquement au premier plan. **Couper le micro** ou quitter l’application interrompt l’écoute. Le retour sur la page exige une nouvelle activation. Le profil peut être supprimé dans **Réglages → Gérer le profil vocal**.
+Pour appeler NOVA par son nom, choisis **Activer la veille**, enregistre trois exemples de chaque catégorie (« Nova », « OK Nova », des mots proches, le bruit ambiant), puis entraîne le profil. Ce détecteur est expérimental. Il fonctionne seulement quand l'application est au premier plan, et la quitter coupe le micro.
 
-## Architecture
+## 6. Architecture
 
-| Composant | Responsabilité |
+| Partie | Rôle |
 | --- | --- |
-| [Interface](apps/web/src/app) | Next.js, React, TypeScript, Tailwind CSS, polices hébergées localement et export statique |
-| [Session vocale](apps/web/src/voice/session.ts) | États du micro, annulation, retour en veille et lecture facultative avec une voix française locale |
-| [Détection](apps/web/src/voice/wake) | TensorFlow.js Speech Commands, extraction de caractéristiques et apprentissage d’une couche de classification sur l’appareil |
-| [Capture](apps/web/src/voice/capture) | AudioWorklet, conversion en PCM mono à 16 kHz et arrêt sur silence |
-| [Transcription](apps/web/src/voice/whisper) | Whisper Base multilingue en 8 bits, Transformers.js et WebAssembly dans un Web Worker |
-| [Contrats](packages/contracts/src/index.ts) | Validation TypeScript et Zod des textes, modes et destinations |
-| [Aperçu](apps/web/src/demo/commands.ts) | Interprétation limitée aux exemples documentés et navigation locale |
-| [Espace](apps/web/src/components/space) | Connexion, fermeture de session, contrôle du retour arrière et consultation des données |
-| [API privée](apps/private-api) | Serveur Node.js sur la boucle locale, cookie HttpOnly, comptes de recette ou Supabase Auth local |
-| [Fonction Edge](supabase/functions/nova) | Session anonyme, contrôle de l’origine, consentement et validation partagée avec le serveur privé |
-| [PostgreSQL](supabase/migrations) | Isolation par ligne, contrôle des sessions, quotas, purge et suivi des commandes sans audio ni texte brut |
+| [Interface](apps/web/src/app) | Next.js en export statique, React et TypeScript. Polices Alegreya servies localement |
+| [Espace](apps/web/src/components/space) | Connexion, rubriques, formulaires, choix, confirmation et annulation |
+| [Voix](apps/web/src/voice) | Mot d'activation avec TensorFlow.js, capture, puis Whisper Base dans un worker |
+| [API privée](apps/private-api) | Serveur Node.js sur la boucle locale, session par cookie HttpOnly |
+| [Compréhension](apps/private-api/src/resolve.ts) | Vérifie chaque valeur proposée par le modèle avant d'écrire |
+| [Français parlé](apps/private-api/src/french.ts) | Nombres en lettres, montants, dates, heures et fuseau de Toronto |
+| [Contrats](packages/contracts/src/index.ts) | Formats partagés et contrôlés avec Zod |
+| [PostgreSQL](supabase/migrations) | Isolation par compte, transactions, conflits d'agenda et purge |
+| [Fonction Edge](supabase/functions/nova) | Démonstration publique anonyme, avec la même validation |
 
-Le modèle de détection est préparé à la compilation avec contrôle des empreintes des fichiers. Le navigateur récupère les poids de [Whisper Base](https://huggingface.co/onnx-community/whisper-base) à une révision fixée. Le code ne transmet ni le son ni la transcription. L’entraînement du réveil conserve uniquement les paramètres du classificateur dans le stockage local du navigateur.
+Une demande suit toujours le même chemin : voix, texte, proposition du modèle, vérification par le serveur, transaction, puis réponse lue dans la base.
 
-La déconnexion du réseau suspend les demandes. L’application ne rejoue aucune commande à la reconnexion.
+## 7. Principes
 
-## Vérifier le projet
+- **Le modèle propose, le serveur décide.** Une date, un montant ou un nom qui n'a pas été prononcé n'est jamais écrit.
+- **Une question plutôt qu'une erreur.** Au moindre doute, rien n'est modifié et NOVA demande une précision.
+- **Effacer demande un geste.** Une suppression se confirme au bouton, un élément à la fois. La dernière action s'annule.
+- **Tes données restent chez toi.** Le son ne quitte pas l'appareil. Le modèle ne reçoit ni tes notes, ni tes tâches, ni ton nom.
+- **Coût nul.** Aucun service payant n'est appelé.
 
-```sh
-pnpm typecheck
-pnpm lint
-pnpm test
-pnpm check:edge
-pnpm --filter @nova/web exec playwright install chromium firefox webkit
-pnpm build
-pnpm e2e
-pnpm build:private
-pnpm e2e:private
-```
+## 8. Vérifier le projet
 
-Les essais Playwright couvrent l’interface, le clavier, la perte de réseau, le refus du micro, les thèmes et les contrôles axe-core. Les [essais vocaux complémentaires](docs/phase-1.md) utilisent des flux synthétiques sans accéder à un microphone physique.
+| Commande | Ce qu'elle fait |
+| --- | --- |
+| `pnpm typecheck` et `pnpm lint` | Types et règles de code |
+| `pnpm test` | Tests de l'interface, du serveur et de la base |
+| `pnpm check:edge` | Contrôle de la fonction Edge avec Deno |
+| `pnpm build` puis `pnpm e2e` | Accueil public dans Chromium, Firefox et WebKit |
+| `pnpm build:private` puis `pnpm e2e:private` | Espace privé dans les trois navigateurs, avec axe |
+| `pnpm --filter @nova/private-api corpus` | Les 60 commandes de référence avec le vrai modèle |
 
-## Feuille de route
+Avant les essais de navigateur, installe-les une fois : `pnpm --filter @nova/web exec playwright install chromium firefox webkit`.
+
+Dernière campagne, le 20 décembre 2026, sous Windows 11 :
+
+| Campagne | Résultat |
+| --- | --- |
+| Serveur et base | 109 tests réussis |
+| Interface | 87 tests réussis |
+| Espace privé dans trois navigateurs | 60 parcours réussis |
+| Accueil public dans trois navigateurs | 25 parcours réussis, 2 réservés à Chromium |
+| Commandes de référence | 60 sur 60, trois fois de suite, avec chacun des deux modèles |
+
+Le détail se trouve dans le [rapport de phase 4](docs/phase-4.md).
+
+## 9. Limites connues
+
+- L'installation sur iPhone et Android et la précision avec de vraies voix ne sont pas encore mesurées.
+- Whisper Base confond parfois des homophones. NOVA pose alors une question, mais il faut répéter.
+- Rien ne sonne. « Rappelle-moi à 21 h » inscrit un rendez-vous, sans alarme, et rien ne se répète d'une semaine à l'autre.
+- Le profil du mot d'activation reste dans le navigateur après la déconnexion. Il s'efface dans **Configurer le réveil vocal**.
+- La compréhension demande un ordinateur capable de faire tourner Ollama. La démonstration publique se limite à des exemples.
+- La base embarquée sert une personne à la fois. Les essais de concurrence sur un PostgreSQL complet restent à faire.
+
+## 10. Ce qui reste à faire
 
 | Étape | État |
 | --- | --- |
-| 1 · Voix et installation | Prototype opérationnel sur ordinateur. Installation et mesures sur iPhone et Android à valider |
-| 2 · Identité, base et API | Implémentée et testée localement. Validation restante sur la pile Supabase complète et avec Turnstile réel |
-| 3 et 4 · Actions personnelles | Prévues. Tâches persistantes, notes, dépenses et agenda avec contrôles de confirmation |
-| 5 · Trois moteurs interchangeables | Prévue. Qwen sur Ollama, Qwen3 sur Hugging Face et OpenAI facultatif. Comparaison sans écriture |
-| 6 · Adaptation de Qwen3 | Prévue. LoRA ou QLoRA sur un jeu séparé du corpus de test |
-| 7 à 9 · Démonstration et livraison | Prévues. Cloudflare Pages, recette sur appareils réels, corrections et nouveaux essais |
+| 1. Voix et installation | Fonctionne sur ordinateur. À valider sur téléphone |
+| 2. Comptes, base et API | Fait en local. À valider avec Supabase complet et Turnstile |
+| 3. Tâches et modèle local | Fait |
+| 4. Notes, dépenses et agenda | Fait |
+| 5. Trois moteurs au choix | À venir : Ollama, Qwen3 sur Hugging Face et OpenAI facultatif, désactivé par défaut |
+| 6. Adaptation de Qwen3 | À venir |
+| 7 à 9. Démonstration publique, recette et livraison | À venir |
 
-L’objectif d’hébergement reste de 0 $ dans les limites des offres gratuites. Le mode OpenAI restera privé et désactivé par défaut. Aucun des trois moteurs de compréhension n’est connecté à cette version.
+## 11. Documents
 
-## Documents de référence
-
-- [Cahier des charges modifiable](docs/NOVA-cahier-des-charges.md)
-- [Protocole et résultats de la phase 1](docs/phase-1.md)
-- [Architecture, configuration et résultats de la phase 2](docs/phase-2.md)
-- [56 scénarios de recette du projet](docs/recette-nova.csv)
-- [60 commandes de référence réservées à l’évaluation](docs/corpus-commandes.jsonl)
+- [Cahier des charges](docs/NOVA-cahier-des-charges.md), aussi en [PDF](docs/NOVA-cahier-des-charges.pdf)
+- [Phase 1 : voix et installation](docs/phase-1.md)
+- [Phase 2 : comptes, base et API](docs/phase-2.md)
+- [Phase 3 : tâches et modèle local](docs/phase-3.md)
+- [Phase 4 : notes, dépenses et agenda](docs/phase-4.md)
+- [Les 56 scénarios de recette](docs/recette-nova.csv)
+- [Les 60 commandes de référence](docs/corpus-commandes.jsonl), réservées à l'évaluation

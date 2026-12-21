@@ -1,8 +1,8 @@
 import { useCallback, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, LockKeyhole, ShieldCheck } from "lucide-react";
 import { accessMode, captchaKey, login, startDemo } from "@/auth/client";
-import { Orb, Wave } from "@/components/orb";
+import { Brand } from "@/components/brand";
+import { Threads } from "@/components/threads";
 import { Challenge } from "./challenge";
 import type { useSession } from "./use-session";
 import styles from "./space.module.css";
@@ -35,7 +35,7 @@ function Login({ signIn, message }: Credentials) {
   }
 
   return (
-    <form onSubmit={submit} className={styles.accessForm}>
+    <form onSubmit={submit} className={styles.fields}>
       <label>
         Courriel
         <input
@@ -60,8 +60,8 @@ function Login({ signIn, message }: Credentials) {
       ) : (
         !busy && message && <p role="status">{message}</p>
       )}
-      <button type="submit" disabled={busy} className="primary">
-        {busy ? "Connexion…" : "Se connecter"} <ArrowRight size={18} />
+      <button type="submit" aria-disabled={busy || undefined} className="primary">
+        {busy ? "Connexion..." : "Se connecter"}
       </button>
     </form>
   );
@@ -81,7 +81,7 @@ function Demo({ signIn, message }: Credentials) {
   if (!captchaKey)
     return (
       <p>
-        La vérification de sécurité est indisponible. Tu peux revenir à l’accueil pour essayer les
+        La vérification de sécurité est indisponible. Tu peux revenir à l'accueil pour essayer les
         commandes locales.
       </p>
     );
@@ -97,13 +97,13 @@ function Demo({ signIn, message }: Credentials) {
         <>
           {step === "error" ? (
             <p role="alert">
-              Impossible d’ouvrir la démo. Relance la vérification ou réessaie plus tard.
+              Impossible d'ouvrir la démo. Relance la vérification ou réessaie plus tard.
             </p>
           ) : (
             step === "start" && message && <p role="status">{message}</p>
           )}
           <button className="primary" disabled={step === "busy"} onClick={() => setStep("check")}>
-            {step === "busy" ? "Ouverture…" : "Démarrer la démo"} <ArrowRight size={18} />
+            {step === "busy" ? "Ouverture..." : "Démarrer la démo"}
           </button>
           <small>La vérification Cloudflare Turnstile démarre à ta demande.</small>
         </>
@@ -112,7 +112,7 @@ function Demo({ signIn, message }: Credentials) {
   );
 }
 
-export function Access({ state, check, signOut, signIn }: Session) {
+export function Access({ state, check, signOut, signIn, theme }: Session & { theme: string }) {
   const demo = accessMode === "public";
   const disabled = accessMode === "disabled";
 
@@ -120,12 +120,12 @@ export function Access({ state, check, signOut, signIn }: Session) {
     if (disabled)
       return (
         <p>
-          Les comptes sont désactivés sur cette version. Essaie les commandes vocales depuis l’accueil.
+          Les comptes sont désactivés sur cette version. Essaie les commandes vocales depuis l'accueil.
         </p>
       );
     switch (state.view) {
       case "checking":
-        return <p role="status">Vérification de la session…</p>;
+        return <p role="status">Vérification de la session...</p>;
       case "unavailable":
         return (
           <>
@@ -136,7 +136,7 @@ export function Access({ state, check, signOut, signIn }: Session) {
           </>
         );
       case "signing-out":
-        return <p role="status">Déconnexion…</p>;
+        return <p role="status">Déconnexion...</p>;
       case "retry-logout":
         return (
           <>
@@ -158,34 +158,37 @@ export function Access({ state, check, signOut, signIn }: Session) {
   }
 
   return (
-    <main className={styles.entry}>
-      <div className={styles.panel}>
-        <div className={styles.artwork}>
-          <div className="brand">
-            <Wave small />
-            NOVA
-          </div>
-          <Orb level={0} stage="off" />
-          <div className={styles.caption}>
-            <ShieldCheck size={18} />
-            {demo ? "Données d’exemple" : "Accès personnel"}
+    <div className={"app " + styles.welcome} data-theme={theme}>
+      <main className={styles.entry}>
+        <div className={styles.promise}>
+          <Brand />
+          <p>
+            Ta voix reste
+            <br />
+            <em>sur ton appareil.</em>
+          </p>
+        </div>
+        <div className={styles.threads} aria-hidden="true">
+          <Threads stage="off" level={0} progress={0} />
+          <span data-origin />
+          <div>
+            <span data-node />
+            <span data-node />
+            <span data-node />
+            <span data-node />
           </div>
         </div>
         <section className={styles.gate}>
-          <div className="eyebrow">
-            <LockKeyhole size={17} /> {demo ? "Session anonyme" : "Espace privé"}
-          </div>
           <h1>{disabled ? "Espace indisponible" : demo ? "Ta démo" : "Mon espace"}</h1>
           {state.view === "login" && !demo && (
-            <p>Connecte-toi pour retrouver tes notes et tes tâches.</p>
+            <p>Connecte-toi pour retrouver ta journée, tes tâches et tes notes.</p>
           )}
           {content()}
-          <Link className={styles.back} href="/" prefetch={false}>
-            <ArrowLeft size={16} />
-            Retour à l’accueil
+          <Link className="link" href="/" prefetch={false}>
+            Retour à l'accueil
           </Link>
         </section>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

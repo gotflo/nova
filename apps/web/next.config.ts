@@ -5,6 +5,7 @@ const config: NextConfig = {
   trailingSlash: true,
   ...(process.env.NEXT_PUBLIC_NOVA_MODE === "private" ? { distDir: "out-private" } : {}),
   devIndicators: false,
+  agentRules: false,
   transpilePackages: ["@nova/contracts"],
   poweredByHeader: false,
   webpack(config, { isServer }) {

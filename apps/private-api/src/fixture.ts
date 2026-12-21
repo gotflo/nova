@@ -64,6 +64,19 @@ export async function fixtures(accounts: Accounts, persist = false) {
   // Aucun jeton opaque ne survit au redémarrage de ce serveur de recette.
   await db.exec("delete from auth.sessions");
   const users = new Map<string, { id: string; password: string }>();
+  // La journée fictive du premier compte suit la date courante de Toronto.
+  const exampleDay = `
+    with d as (select (now() at time zone 'America/Toronto')::date as day),
+    meeting as (
+      insert into public.events(owner_id,title,starts_at,ends_at)
+      select $1, 'Réunion de projet', (day + time '18:00') at time zone 'America/Toronto',
+                 (day + time '18:45') at time zone 'America/Toronto' from d
+      where not exists (select 1 from public.events e, d where e.owner_id = $1
+        and (e.starts_at at time zone 'America/Toronto')::date = day)
+    )
+    insert into public.expenses(owner_id,label,amount_cents,spent_on)
+    select $1, label, cents, day from d, (values ('Transport',1250),('Déjeuner',750)) x(label,cents)
+    where not exists (select 1 from public.expenses e, d where e.owner_id = $1 and e.spent_on = day)`;
   for (const name of ["a", "b"] as const) {
     const email = name + "@example.test";
     const id = await db.transaction(async (tx) => {
@@ -89,6 +102,7 @@ export async function fixtures(accounts: Accounts, persist = false) {
       }
       return id;
     });
+    if (name === "a") await db.query(exampleDay, [id]);
     users.set(email, { id, password: accounts[name] });
   }
   const sessions = new Map<
@@ -116,7 +130,7 @@ export async function fixtures(accounts: Accounts, persist = false) {
     return session && session.expires > Date.now() ? session : null;
   };
 
-  // Seuls ces trois appels paramétrés sont accessibles au navigateur.
+  // Les requêtes SQL sont fixes et paramétrées côté serveur.
   const invoke = async (token: string, statement: string, params: string[]) => {
     const session = active(token);
     if (!session) return null;
@@ -181,6 +195,15 @@ export async function fixtures(accounts: Accounts, persist = false) {
       ]),
     command: (token, id) =>
       invoke(token, "select public.nova_command($1) as value", [id]),
+    local: (token, operation, payload) =>
+      invoke(token, "select public.nova_local($1,$2::jsonb) as value", [
+        operation,
+        JSON.stringify(payload),
+      ]),
+    period: (token, from, until) =>
+      invoke(token, "select public.nova_period($1,$2) as value", [from, until]),
+    item: (token, kind, id) =>
+      invoke(token, "select public.nova_item($1,$2) as value", [kind, id]),
   };
 
   return {

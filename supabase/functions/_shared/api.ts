@@ -22,12 +22,21 @@ export interface Gateway {
   space(token: string): Promise<unknown>;
   preview(token: string, params: PreviewParams): Promise<unknown>;
   command(token: string, id: string): Promise<unknown>;
+  local?(token:string, operation:string, payload:object):Promise<unknown>;
+  period?(token: string, from: string, until: string): Promise<unknown>;
+  item?(token: string, kind: string, id: string): Promise<unknown>;
 }
 
-type Settings = { publicDemo: boolean; origin: string; gateway: Gateway };
+export interface LocalHandler {
+  close(token:string):void;
+  handle(token:string,userId:string,path:string,body?:unknown):Promise<unknown>;
+}
+type Settings = { publicDemo: boolean; origin: string; gateway: Gateway; local?:LocalHandler };
 const limit = 16384;
+// Une note peut compter 20 000 caractères, jusqu'à six octets chacun en JSON.
+const noteLimit = 131072;
 
-async function read(req: Request) {
+async function read(req: Request, limit: number) {
   if (
     req.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
     "application/json"
@@ -84,8 +93,12 @@ function failure(error: unknown) {
     case 400:
     case 401:
     case 403:
+    case 404:
+    case 409:
     case 413:
     case 415:
+    case 422:
+    case 504:
     case 429:
       return status;
     default:
@@ -93,8 +106,8 @@ function failure(error: unknown) {
   }
 }
 
-/** Mêmes règles côté Node et côté Edge, sans appel de modèle en phase 2. */
-export function createApi({ publicDemo, origin, gateway }: Settings) {
+/** Authentification partagée. Seul le serveur privé injecte le parcours local. */
+export function createApi({ publicDemo, origin, gateway,local }: Settings) {
   const url = new URL(origin);
   if (
     url.origin !== origin ||
@@ -163,7 +176,7 @@ export function createApi({ publicDemo, origin, gateway }: Settings) {
         (path === "/api/v1/auth/login" || path === "/api/v1/auth/demo")
       ) {
         if (publicDemo !== path.endsWith("/demo")) return fail(403);
-        const body = await read(req);
+        const body = await read(req, limit);
         let session: Token | null;
         if (publicDemo) {
           const check = demoChallenge.safeParse(body);
@@ -190,7 +203,10 @@ export function createApi({ publicDemo, origin, gateway }: Settings) {
       if (post && path === "/api/v1/auth/logout") {
         if (!publicDemo)
           headers.set("Set-Cookie", "nova_session=; Max-Age=0" + cookieSuffix);
-        if (token) await gateway.logout(token);
+        if (token) {
+          if(!publicDemo) local?.close(token);
+          await gateway.logout(token);
+        }
         return json({ closed: true });
       }
       if (!token) return fail(401);
@@ -208,8 +224,15 @@ export function createApi({ publicDemo, origin, gateway }: Settings) {
           return fail(503);
         return json(data.data);
       }
+      if (!publicDemo && local) {
+        if(post && /^\/api\/v1\/(commands|records|confirmations|choices|undo|context|model)$/.test(path))
+          return json(await local.handle(token,user.id,path.slice(8),await read(req, path.endsWith("/records") ? noteLimit : limit)));
+        if(req.method==="GET"&&(/^\/api\/v1\/(commands|items)\//.test(path)||/^\/api\/v1\/period(\/\d{4}-\d\d-\d\d){2}$/.test(path)))
+          return json(await local.handle(token,user.id,path.slice(8)));
+        return fail(404);
+      }
       if (post && path === "/api/v1/commands") {
-        const parsed = previewRequest.safeParse(await read(req));
+        const parsed = previewRequest.safeParse(await read(req, limit));
         if (!parsed.success) return fail(400);
         const { request_id, mode, consent, text } = parsed.data;
         if (

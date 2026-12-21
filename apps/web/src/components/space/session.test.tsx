@@ -7,9 +7,13 @@ const space = {
   profile: { user_id: "id-a", is_demo: false, theme: "light" },
   notes: [{ id: "note-a", title: "Marqueur privé", body: "<code>un texte</code>", version: 1 }],
   tasks: [],
+  events: [],
+  expenses: [],
+  day: { date: "2027-04-08", total_cents: 0 },
 };
 const client = vi.hoisted(() => ({
   accessMode: "private",
+  prepareModel: vi.fn(),
   getSpace: vi.fn(),
   login: vi.fn(),
   captchaKey: "",
@@ -17,7 +21,7 @@ const client = vi.hoisted(() => ({
   logout: vi.fn(),
 }));
 vi.mock("@/auth/client", () => client);
-vi.mock("@/components/orb", () => ({ Orb: () => null, Wave: () => null }));
+vi.mock("@/components/threads", () => ({ Threads: () => null }));
 vi.mock("next/link", () => ({
   default: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
 }));
@@ -26,6 +30,7 @@ beforeEach(() => {
   client.accessMode = "private";
   client.captchaKey = "";
   client.getSpace.mockResolvedValue(null);
+  client.prepareModel.mockResolvedValue(undefined);
   localStorage.clear();
   window.history.replaceState(null, "", "/espace/?vue=notes");
 });
@@ -37,7 +42,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe("État de l’espace", () => {
+describe("État de l'espace", () => {
   it("ne contacte aucun service en mode désactivé", async () => {
     client.accessMode = "disabled";
     render(<SpacePage />);
@@ -57,6 +62,37 @@ describe("État de l’espace", () => {
     fireEvent(window, new PageTransitionEvent("pageshow", { persisted: true }));
     await screen.findByLabelText("Courriel");
     expect(screen.queryByText("Marqueur privé")).toBeNull();
+  });
+
+  it("une note en cours de saisie revient avec l'onglet et s'efface à la déconnexion", async () => {
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+    };
+    vi.stubGlobal("scrollTo", () => {});
+    const hidden = vi.spyOn(document, "hidden", "get");
+    const turn = async (value: boolean) => {
+      hidden.mockReturnValue(value);
+      await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+    };
+    client.getSpace.mockResolvedValue(space);
+    render(<SpacePage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Nouvelle note" }));
+    fireEvent.change(screen.getByLabelText("Texte"), { target: { value: "Phrase à moitié" } });
+    await turn(true);
+    expect(document.body.textContent).not.toContain("Marqueur privé");
+    expect(screen.queryByLabelText("Texte")).toBeNull();
+    await turn(false);
+    expect(await screen.findByLabelText("Texte")).toHaveProperty("value", "Phrase à moitié");
+    client.logout.mockResolvedValue(undefined);
+    fireEvent.click(screen.getByRole("button", { name: "Se déconnecter" }));
+    await screen.findByText("Session fermée.");
+    await turn(true);
+    await turn(false);
+    await screen.findByText("Marqueur privé");
+    expect(screen.queryByLabelText("Texte")).toBeNull();
   });
 
   it("ignore la réponse de lecture arrivée après déconnexion dans un autre onglet", async () => {

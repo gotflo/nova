@@ -27,7 +27,7 @@ function microphoneError(error: unknown) {
       return new Error("Aucun micro disponible. Branche un micro ou écris ta demande.");
     case "NotReadableError":
       return new Error(
-        "Le micro est inaccessible. Ferme les autres applications qui l’utilisent ou écris ta demande.",
+        "Le micro est inaccessible. Ferme les autres applications qui l'utilisent ou écris ta demande.",
       );
     default:
       return new Error("Impossible de lire le son. Réessaie ou écris ta demande.");

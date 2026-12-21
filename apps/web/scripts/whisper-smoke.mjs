@@ -2,39 +2,18 @@
 // audio, aucun serveur d'inférence. Les poids publics sont téléchargés une fois.
 // Ajouter --url http://127.0.0.1:4173 pour tester l'interface de l'export Next.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import {
+  synthesize,
+  injectMicrophone,
+  checkMicrophoneReleased,
+  isWhisperBaseFile,
+} from "./synthetic-voice.mjs";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import ts from "typescript";
-
-function synthesize(phrase) {
-  const command = `
-    $ErrorActionPreference = 'Stop'
-    $ProgressPreference = 'SilentlyContinue'
-    Add-Type -AssemblyName System.Speech
-    $voice = New-Object System.Speech.Synthesis.SpeechSynthesizer
-    $voice.SelectVoiceByHints('NotSet', 'NotSet', 0, [cultureinfo]'fr-FR')
-    if ($voice.Voice.Culture.Name -notlike 'fr-*') { throw 'Voix française requise' }
-    $audio = New-Object System.IO.MemoryStream
-    $voice.SetOutputToWaveStream($audio)
-    $voice.Speak($env:NOVA_PHRASE_TEST)
-    $voice.Dispose()
-    [Convert]::ToBase64String($audio.ToArray())
-  `;
-  return execFileSync(
-    "powershell.exe",
-    [
-      "-NoProfile",
-      "-NonInteractive",
-      "-EncodedCommand",
-      Buffer.from(command, "utf16le").toString("base64"),
-    ],
-    { env: { ...process.env, NOVA_PHRASE_TEST: phrase }, encoding: "utf8", windowsHide: true },
-  ).trim();
-}
 
 const phrases = ["Douze dollars et cinquante sous.", "Demain à dix-huit heures."];
 const expected = [
@@ -96,25 +75,7 @@ async function workerTest(page, audio) {
 
 async function interfaceTest(page, audio) {
   await page.waitForLoadState("networkidle");
-  await page.evaluate(async (base64) => {
-    const bytes = Uint8Array.from(atob(base64), (ch) => ch.charCodeAt(0));
-    const decoder = new OfflineAudioContext(1, 1, 48_000);
-    const signal = await decoder.decodeAudioData(bytes.buffer);
-    // Remplacer uniquement le périphérique d'entrée. Le traitement audio, la
-    // détection de la pause et le worker utilisés sont ceux de l'application.
-    navigator.mediaDevices.getUserMedia = async () => {
-      const context = new AudioContext();
-      const output = context.createMediaStreamDestination();
-      const source = context.createBufferSource();
-      source.buffer = signal;
-      source.connect(output);
-      await context.resume();
-      source.start(context.currentTime + 0.6);
-      window.novaTestTrack = output.stream.getAudioTracks()[0];
-      window.novaTestContext = context;
-      return output.stream;
-    };
-  }, audio);
+  await injectMicrophone(page, audio);
   const start = Date.now();
   await page.getByRole("button", { name: "Parler", exact: true }).click({ timeout: 10_000 });
   await page.waitForFunction(
@@ -122,7 +83,7 @@ async function interfaceTest(page, audio) {
       const text = document.querySelector('[data-testid="transcript"]')?.textContent?.trim();
       return (
         text ||
-        /Impossible de charger Whisper|Transcription indisponible|Je n’ai rien entendu|Aucun mot reconnu/.test(
+        /Impossible de charger Whisper|Transcription indisponible|Je n'ai rien entendu|Aucun mot reconnu/.test(
           document.body.innerText,
         )
       );
@@ -131,12 +92,7 @@ async function interfaceTest(page, audio) {
     { timeout: 120_000 },
   );
   const text = await page.getByTestId("transcript").textContent({ timeout: 2_000 });
-  const track = await page.evaluate(async () => {
-    const state = window.novaTestTrack?.readyState;
-    await window.novaTestContext?.close();
-    return state;
-  });
-  assert.equal(track, "ended", "NOVA doit libérer le micro après chaque demande.");
+  await checkMicrophoneReleased(page);
   return { text: text.trim(), parcoursMs: Date.now() - start };
 }
 
@@ -157,11 +113,7 @@ try {
     const req = route.request();
     const url = new URL(req.url());
     const local = url.origin === origin;
-    const weight =
-      url.origin === "https://huggingface.co" &&
-      /^\/onnx-community\/whisper-base\/resolve\/[0-9a-f]{40}\/(?:onnx\/)?[\w.-]+\.(json|onnx)$/.test(
-        url.pathname,
-      );
+    const weight = isWhisperBaseFile(url);
     if (req.method() !== "GET" || req.postData() || url.search || !(local || weight)) {
       violations.push([req.method(), url.origin, url.pathname]);
       return route.abort();

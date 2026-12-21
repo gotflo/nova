@@ -59,7 +59,7 @@ try {
   await button("Entraîner sur cet appareil").click();
   await dialog.getByText(/profil vocal est prêt/).waitFor({ timeout: 20000 });
   await dialog.getByRole("button", { name: "Activer la veille" }).click();
-  await page.getByText("Je t’écoute", { exact: true }).first().waitFor({ timeout: 10000 });
+  await page.getByText("Je t'écoute", { exact: true }).first().waitFor({ timeout: 10000 });
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
   await button("Micro coupé").waitFor();
   await page.waitForTimeout(500);

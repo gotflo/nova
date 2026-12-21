@@ -6,7 +6,7 @@ describe("Aperçu fr-CA", () => {
   it.each([
     ["Nova, ouvre les dépenses.", "expenses"],
     ["OK Nova, montre-moi mes notes", "notes"],
-    ["Ouvre l’agenda", "events"],
+    ["Ouvre l\u2019agenda", "events"],
     ["Va dans mes tâches", "tasks"],
   ])("reconnaît %s", (phrase, key) => {
     expect(previewCommand(phrase)?.target).toBe(key);
@@ -20,7 +20,7 @@ describe("Aperçu fr-CA", () => {
   it.each(["Demain à 18h.", "Demain à dix-huit heures", "demain à 18 h 00"])("repère %s", (phrase) => {
     expect(previewCommand(phrase)?.feedback).toContain("18 h");
   });
-  it("ne déduit pas l'heure ni le montant hors du jeu d’exemples", () => {
+  it("ne déduit pas l'heure ni le montant hors du jeu d'exemples", () => {
     expect(previewCommand("demain à 18 h 30")?.feedback).not.toContain("Horaire");
     expect(previewCommand("demain à 12:50")?.feedback).not.toContain("Montant");
     expect(previewCommand("Ne pas ouvrir mes notes")?.target).toBeUndefined();

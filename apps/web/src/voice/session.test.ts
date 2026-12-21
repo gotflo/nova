@@ -47,7 +47,7 @@ it("invalide une prise terminée tardivement après coupure", async () => {
   expect(pcm[0]).toBe(0);
   expect(received).not.toHaveBeenCalled();
 });
-it("supprime les échantillons et ne transmet pas une réponse après l’annulation du worker", async () => {
+it("supprime les échantillons et ne transmet pas une réponse après l'annulation du worker", async () => {
   const received = vi.fn();
   const session = new VoiceSession(received);
   const pcm = new Float32Array([1]);
@@ -69,7 +69,7 @@ it("supprime les échantillons et ne transmet pas une réponse après l’annula
   expect(received).not.toHaveBeenCalled();
   expect(session.get().stage).toBe("off");
 });
-it("un silence ou une phrase coupée n’est jamais transmis à Whisper", async () => {
+it("un silence ou une phrase coupée n'est jamais transmis à Whisper", async () => {
   const session = new VoiceSession(vi.fn());
   for (const reason of ["limit", "empty"] as const) {
     mocks.capture.mockResolvedValueOnce({ reason });
@@ -77,4 +77,25 @@ it("un silence ou une phrase coupée n’est jamais transmis à Whisper", async 
     expect(session.get().stage).toBe("off");
   }
   expect(mocks.transcribe).not.toHaveBeenCalled();
+});
+
+it("ne lit pas une réponse IA reçue après la fin de la session", async () => {
+  const voices = vi.fn(() => [{ localService: true, lang: "fr-CA" }]);
+  vi.stubGlobal("window", { speechSynthesis: { getVoices: voices } });
+  let release!: (value: string) => void;
+  const reply = new Promise<string>((resolve) => {
+    release = resolve;
+  });
+  const receive = vi.fn(() => reply);
+  const session = new VoiceSession(receive);
+  session.setReading(true);
+  mocks.capture.mockResolvedValueOnce({ reason: "manual", pcm: new Float32Array([1]) });
+  const operation = session.listen();
+  await vi.waitFor(() => expect(receive).toHaveBeenCalledWith("Demain à 18h"));
+  expect(session.get().stage).toBe("off");
+  session.dispose();
+  release("Tâche reportée.");
+  await operation;
+  expect(voices).not.toHaveBeenCalled();
+  expect(session.get().stage).toBe("off");
 });

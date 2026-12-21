@@ -1,14 +1,14 @@
 {
   "id": "/",
-  "name": "NOVA – Assistant personnel",
+  "name": "NOVA, ta journée de vive voix",
   "short_name": "NOVA",
   "description": "Ton assistant vocal en français. Transcription sur cet appareil.",
   "lang": "fr-CA",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f8f7f2",
-  "theme_color": "#103b3c",
+  "background_color": "#4f321a",
+  "theme_color": "#4f321a",
   "icons": [
     {
       "src": "/nova-192.png",

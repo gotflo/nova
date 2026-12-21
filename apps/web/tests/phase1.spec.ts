@@ -1,5 +1,5 @@
-import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { audit } from "./audit";
 
 const input = (page: Page) => page.getByRole("textbox", { name: "Écris ta demande" });
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -62,13 +62,13 @@ test("au clavier, le montant et la date sont reconnus sans écriture", async ({ 
   await expect(button(page, "Envoyer la demande")).toBeDisabled();
   await field.fill("Douze dollars et cinquante sous");
   await field.press("Enter");
-  await expect(page.getByText(/12,50 \$ CA.*Aucune dépense enregistrée/)).toBeVisible();
+  await expect(page.getByText(/12,50\s\$\sCA.*Aucune dépense enregistrée/)).toBeVisible();
   await expect(field).toHaveValue("");
   await field.fill("Demain à 18h");
   await field.press("Tab");
   await expect(button(page, "Envoyer la demande")).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByText(/demain à 18 h.*Aucun rendez-vous créé/)).toBeVisible();
+  await expect(page.getByText(/demain\sà\s18\sh.*Aucun rendez-vous créé/)).toBeVisible();
   await button(page, "Effacer le résultat").click();
   await expect(page.getByTestId("transcript")).toHaveCount(0);
 });
@@ -89,7 +89,7 @@ test("le refus du micro laisse la saisie et la navigation disponibles", async ({
   expect(await micCalls(page)).toBe(supported ? "1" : "0");
 });
 
-test("l’entraînement reste inactif sans consentement et sans prises", async ({ page }) => {
+test("l'entraînement reste inactif sans consentement et sans prises", async ({ page }) => {
   await button(page, "Activer la veille").click();
   const dialog = page.getByRole("dialog", { name: "Réveil vocal" });
   const samples = dialog.getByRole("button", { name: /^Enregistrer/ });
@@ -103,12 +103,12 @@ test("l’entraînement reste inactif sans consentement et sans prises", async (
   expect(await micCalls(page)).toBe("0");
 });
 
-test("les tâches d’exemple restent en mémoire jusqu’au rechargement", async ({ page }) => {
+test("les tâches d'exemple restent en mémoire jusqu'au rechargement", async ({ page }) => {
   const main = page.getByRole("main");
   const task = main.getByRole("checkbox", { name: "Faire les courses" });
   await expect(task).not.toBeChecked();
   await task.check();
-  await main.getByRole("button", { name: "Tâches" }).click();
+  await main.getByRole("button", { name: "Voir la rubrique Tâches" }).click();
   const dialog = page.getByRole("dialog", { name: "Tâches" });
   await expect(dialog.getByRole("checkbox", { name: "Faire les courses" })).toBeChecked();
   await dialog.getByRole("button", { name: "Fermer" }).click();
@@ -149,7 +149,7 @@ test("le service worker ouvre la page de secours pendant une coupure", async ({
   expect(await micCalls(page)).toBe("0");
 });
 
-test("l’accueil s’adapte aux petits écrans et le menu ouvre les réglages", async ({ page }) => {
+test("l'accueil s'adapte aux petits écrans et le menu ouvre les réglages", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.evaluate(() => document.fonts.ready);
   for (const width of [1280, 1024, 768, 430, 390, 375, 320]) {
@@ -166,7 +166,7 @@ test("l’accueil s’adapte aux petits écrans et le menu ouvre les réglages",
   await expect(settings.getByRole("combobox")).toHaveValue("ok-nova");
 });
 
-test("axe-core vérifie l’accueil dans les thèmes clair et sombre", async ({ page }) => {
+test("axe-core vérifie l'accueil dans les thèmes clair et sombre", async ({ page }) => {
   for (const mode of ["light", "dark"]) {
     if (mode === "dark") {
       await button(page, "Mode sombre").click();
@@ -174,16 +174,12 @@ test("axe-core vérifie l’accueil dans les thèmes clair et sombre", async ({ 
       await expect(button(page, "Mode clair")).toBeVisible();
     }
     await expect(page.locator("[data-theme]")).toHaveAttribute("data-theme", mode);
-    await page.evaluate(() => document.fonts.ready);
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-      .analyze();
-    expect(
-      violations.map((v) => ({
-        rule: v.id,
-        details: v.nodes.map((n) => [n.target, n.failureSummary]),
-      })),
-      mode,
-    ).toEqual([]);
+    expect(await audit(page), mode).toEqual([]);
+    for (const name of ["Tâches", "Réglages", "Aide"]) {
+      await page.getByRole("complementary").getByRole("button", { name, exact: true }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      expect(await audit(page), `${name}, ${mode}`).toEqual([]);
+      await page.getByRole("dialog").getByRole("button", { name: "Fermer", exact: true }).click();
+    }
   }
 });

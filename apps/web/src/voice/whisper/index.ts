@@ -18,7 +18,7 @@ export function createTranscriber() {
   }
 
   function run(request: Request, onProgress?: Progress): Promise<string> {
-    if (cancel) throw new Error("Whisper est déjà en cours d’utilisation.");
+    if (cancel) throw new Error("Whisper est déjà en cours d'utilisation.");
     const loading = request.type === "prepare";
     const error = new Error(loading ? prepareError : transcriptionError);
 

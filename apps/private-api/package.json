@@ -6,7 +6,8 @@
   "scripts": {
     "start": "tsx src/start.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test --test-concurrency=1 tests/*.test.ts"
+    "test": "tsx --test --test-concurrency=1 tests/*.test.ts",
+    "corpus": "tsx scripts/corpus.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3",

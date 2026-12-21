@@ -217,7 +217,7 @@ test("réseau, quotas et refus RPC renvoient des erreurs génériques sans rép�
     await assert.rejects(client.space(account.access_token), (error) => {
       assert.ok(error instanceof SupabaseError);
       assert.equal(error.status, status);
-      assert.equal(error.message, "Le service n’a pas pu traiter la demande.");
+      assert.equal(error.message, "Le service n'a pas pu traiter la demande.");
       return true;
     });
     assert.equal(requests.length, 1);

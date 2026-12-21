@@ -6,7 +6,7 @@ type Identity = { id: string; isDemo: boolean };
 
 export class SupabaseError extends Error {
   constructor(readonly status: 401 | 429 | 503) {
-    super("Le service n’a pas pu traiter la demande.");
+    super("Le service n'a pas pu traiter la demande.");
     this.name = "SupabaseError";
   }
 }
@@ -196,6 +196,18 @@ export function createSupabase({
     },
     command(token: string, id: string) {
       return request("/rest/v1/rpc/nova_command", token, { p_request_id: id });
+    },
+    local(token, operation, payload) {
+      return request("/rest/v1/rpc/nova_local",token,{ p_op:operation,p_payload:payload });
+    },
+    period(token, from, until) {
+      return request("/rest/v1/rpc/nova_period", token, {
+        p_from: from,
+        p_until: until,
+      });
+    },
+    item(token, kind, id) {
+      return request("/rest/v1/rpc/nova_item", token, { p_kind: kind, p_id: id });
     },
   };
 }

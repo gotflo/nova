@@ -87,7 +87,7 @@ async function preview(
   return rows[0].value;
 }
 
-test("R04 · création du profil par Auth et contrôle des droits sans connexion", async () => {
+test("R04 : création du profil par Auth et contrôle des droits sans connexion", async () => {
   const a = await actor();
   const { profile, tasks, notes } = (await space(a))!;
   assert.equal(profile.user_id, a.sub);
@@ -114,7 +114,7 @@ test("R04 · création du profil par Auth et contrôle des droits sans connexion
   assert.equal(await space({ ...a, is_anonymous: true }), null);
 });
 
-test("R05 · isolation des quatre tables métier, versions et contrôle des propriétaires", async () => {
+test("R05 : isolation des quatre tables métier, versions et contrôle des propriétaires", async () => {
   const a = await actor();
   const b = await actor();
   await asUser(a, "insert into tasks(title) values('Dossier Azur')");
@@ -191,7 +191,7 @@ test("R05 · isolation des quatre tables métier, versions et contrôle des prop
   });
 });
 
-test("R06 · révocation de session immédiate, même avec des claims encore présents", async () => {
+test("R06 : révocation de session immédiate, même avec des claims encore présents", async () => {
   const a = await actor();
   const b = await actor();
   const id = randomUUID();
@@ -213,7 +213,7 @@ test("R06 · révocation de session immédiate, même avec des claims encore pr�
   }
 });
 
-test("R29 · deux démos, deux jeux de données distincts sans écriture directe", async () => {
+test("R29 : deux démos, deux jeux de données distincts sans écriture directe", async () => {
   const a = await actor(true);
   const b = await actor(true);
   const first = (await space(a))!;
@@ -237,7 +237,7 @@ test("R29 · deux démos, deux jeux de données distincts sans écriture directe
   assert.equal(await space({ ...a, is_anonymous: false }), null);
 });
 
-test("R30 · aucune donnée personnelle dans les traces et purge après sept jours", async () => {
+test("R30 : aucune donnée personnelle dans les traces et purge après sept jours", async () => {
   const a = await actor();
   await asUser(a, "insert into notes(title) values('PRIVE-5941')");
   await preview(a, randomUUID());
@@ -267,7 +267,7 @@ test("R30 · aucune donnée personnelle dans les traces et purge après sept jou
   );
 });
 
-test("R31 · clé par propriétaire, rejeu identique, conflit et annulation transactionnelle", async () => {
+test("R31 : clé par propriétaire, rejeu identique, conflit et annulation transactionnelle", async () => {
   const a = await actor();
   const b = await actor();
   const id = randomUUID();
@@ -312,7 +312,7 @@ test("R31 · clé par propriétaire, rejeu identique, conflit et annulation tran
   );
 });
 
-test("R33 · 5 commandes par minute et 10 par démo, hors rejeux", async () => {
+test("R33 : 5 commandes par minute et 10 par démo, hors rejeux", async () => {
   const a = await actor(true);
   const id = randomUUID();
   await preview(a, id);
@@ -331,7 +331,7 @@ test("R33 · 5 commandes par minute et 10 par démo, hors rejeux", async () => {
   assert.equal((await asUser(a, "select request_id from commands")).length, 10);
 });
 
-test("R55 · blocage des écritures directes et des signatures et cibles invalides", async () => {
+test("R55 : blocage des écritures directes et des signatures et cibles invalides", async () => {
   const a = await actor(true);
   await assert.rejects(asUser(a, "insert into commands default values"), {
     code: "42501",

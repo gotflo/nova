@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { AxeBuilder } from "@axe-core/playwright";
+import { audit } from "./audit";
 
 const passwordA = process.env.NOVA_TEST_PASSWORD_A;
 const passwordB = process.env.NOVA_TEST_PASSWORD_B;
@@ -29,7 +29,7 @@ async function logout(page: Page) {
   await expect(task(page)).toHaveCount(0);
 }
 
-test("R04 · le lien direct exige la connexion et le rechargement conserve la session", async ({
+test("R04 : le lien direct exige la connexion et le rechargement conserve la session", async ({
   page,
 }) => {
   const document = await page.goto(notesUrl);
@@ -46,7 +46,7 @@ test("R04 · le lien direct exige la connexion et le rechargement conserve la se
   await expect(marker(page)).toHaveCount(0);
 });
 
-test("l’accueil mène à l’espace sans demander l’accès au micro", async ({ page }) => {
+test("l'accueil mène à l'espace sans demander l'accès au micro", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Mon espace" }).click();
   await expect(button(page, "Se connecter")).toBeVisible();
@@ -54,7 +54,7 @@ test("l’accueil mène à l’espace sans demander l’accès au micro", async 
   await expect(marker(page)).toHaveCount(0);
 });
 
-test("R05 · deux profils de navigateur ne partagent ni les tâches ni les notes", async ({
+test("R05 : deux profils de navigateur ne partagent ni les tâches ni les notes", async ({
   browser,
   page,
 }) => {
@@ -69,7 +69,7 @@ test("R05 · deux profils de navigateur ne partagent ni les tâches ni les notes
     await expect(b.getByRole("heading", { name: "Tâches" })).toBeVisible();
     await expect(task(b)).toHaveCount(0);
     await button(b, "Notes").click();
-    await expect(b.getByText("Aucune note pour le moment.")).toBeVisible();
+    await expect(b.getByRole("heading", { name: "Aucune note", exact: true })).toBeVisible();
     await expect(marker(b)).toHaveCount(0);
     await logout(b);
     await page.bringToFront();
@@ -81,7 +81,7 @@ test("R05 · deux profils de navigateur ne partagent ni les tâches ni les notes
   }
 });
 
-test("R06 · le retour arrière et la reconnexion ne restaurent pas le contenu précédent", async ({
+test("R06 : le retour arrière et la reconnexion ne restaurent pas le contenu précédent", async ({
   page,
 }) => {
   await page.goto(notesUrl);
@@ -102,7 +102,7 @@ test("R06 · le retour arrière et la reconnexion ne restaurent pas le contenu p
   await expect(field).toHaveValue("");
   await field.fill("Ouvre mes notes");
   await field.press("Enter");
-  await expect(page.getByText("Aucune note pour le moment.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Aucune note", exact: true })).toBeVisible();
   await field.fill("Modifie la dernière note");
   await field.press("Enter");
   await expect(page.getByText(/Aucune modification/)).toBeVisible();
@@ -113,7 +113,7 @@ test("R06 · le retour arrière et la reconnexion ne restaurent pas le contenu p
   await logout(page);
 });
 
-test("R06 · la fermeture d’un autre onglet supprime les données de la page courante", async ({
+test("R06 : la fermeture d'un autre onglet supprime les données de la page courante", async ({
   page,
   context,
 }) => {
@@ -142,12 +142,7 @@ test("connexion et espace personnel accessibles du mobile au bureau", async ({ p
         await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
       ).toBeLessThanOrEqual(0);
     }
-    const audit = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-      .analyze();
-    expect(
-      audit.violations.map((issue) => ({ id: issue.id, nodes: issue.nodes.map((node) => node.target) })),
-    ).toEqual([]);
+    expect(await audit(page)).toEqual([]);
   }
   await logout(page);
 });

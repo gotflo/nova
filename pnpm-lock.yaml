@@ -36,10 +36,10 @@ importers:
 
   apps/web:
     dependencies:
-      '@fontsource-variable/manrope':
-        specifier: 5.3.2
-        version: 5.3.2
-      '@fontsource/cormorant-garamond':
+      '@fontsource-variable/alegreya':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/alegreya-sans':
         specifier: 5.3.1
         version: 5.3.1
       '@huggingface/transformers':
@@ -461,11 +461,11 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource-variable/manrope@5.3.2':
-    resolution: {integrity: sha512-j5bkPIJfdCdwLbeqxTn+/eCWEA5MYDC47nQTQI55OaXT6JfjjeHZpSkFpVsEVHaZC9DU63RITWnw0UDoro6raw==}
+  '@fontsource-variable/alegreya@5.3.1':
+    resolution: {integrity: sha512-1aL3S6FZfgg6ITpoqMmYz726j9AbE/ShtDuDsMCWYqPasdKIjMZ8dAQCI3rHHL0K8dMxyUNBWXUarbXkCmhqDQ==}
 
-  '@fontsource/cormorant-garamond@5.3.1':
-    resolution: {integrity: sha512-p4s1hwOL1LRi3yttsa53gytDm1PwcBI7ImJ5K/IRtLOxajZCCaQKLsNPE6VBs4e2YL3WkB6vEMon5ocHqPeO6w==}
+  '@fontsource/alegreya-sans@5.3.1':
+    resolution: {integrity: sha512-EH/iPckWBdlqaMAmm3nnr8JSa/7uFQ+3SzEpSM9ATPz7tHI06Ik4NPkYS/U3c7SpS3GAU3LBR6i4qADLPnChKg==}
 
   '@huggingface/jinja@0.5.13':
     resolution: {integrity: sha512-jM17MqFily1iyT/1LD3r5w8/CZiyapVB0+7vOw48PfVtzyKsXStmHE4jVTyDAD05Tqv3un1xrS9ILUU1ugQAYQ==}
@@ -3589,9 +3589,9 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@fontsource-variable/manrope@5.3.2': {}
+  '@fontsource-variable/alegreya@5.3.1': {}
 
-  '@fontsource/cormorant-garamond@5.3.1': {}
+  '@fontsource/alegreya-sans@5.3.1': {}
 
   '@huggingface/jinja@0.5.13': {}
 

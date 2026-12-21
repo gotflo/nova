@@ -58,7 +58,7 @@ async function login(name: "a" | "b") {
   return cookie.split(";")[0];
 }
 
-test("l’API privée refuse les origines tierces, le mode public et les identifiants invalides", async () => {
+test("l'API privée refuse les origines tierces, le mode public et les identifiants invalides", async () => {
   assert.equal(
     (
       await request(
@@ -86,7 +86,7 @@ test("l’API privée refuse les origines tierces, le mode public et les identif
   assert.equal((await request("space")).status, 401);
   assert.equal((await request("space?owner_id=123")).status, 400);
 });
-test("R04–R06 · deux comptes, aucun secret dans les données et révocation du cookie", async () => {
+test("R04 à R06 : deux comptes, aucun secret dans les données et révocation du cookie", async () => {
   const a = await login("a");
   const b = await login("b");
   const first = await (await request("space", a)).json();
@@ -141,7 +141,7 @@ test("le serveur rejette le son, les instructions libres et les données non aut
   );
   assert.equal((await request("commands/" + base.request_id, a)).status, 404);
 });
-test("R31 et R33 · le rejeu et les quotas sont contrôlés en transaction", async () => {
+test("R31 et R33 : le rejeu et les quotas sont contrôlés en transaction", async () => {
   const a = await login("a");
   const b = await login("b");
   const body = {
@@ -200,6 +200,9 @@ function publicFixture() {
     async space() {
       return {
         profile: { user_id: id, theme: "system", is_demo: true },
+        events: [],
+        expenses: [],
+        day: { date: "2026-12-20", total_cents: 0 },
         tasks: [],
         notes: [],
       };
@@ -237,7 +240,7 @@ function publicFixture() {
   return { api, call, count: () => calls };
 }
 
-test("R55 · démarrage anonyme, contrôle du jeton et CORS", async () => {
+test("R55 : démarrage anonyme, contrôle du jeton et CORS", async () => {
   const { call } = publicFixture();
   const invalid = await call(
     "space",
@@ -263,7 +266,7 @@ test("R55 · démarrage anonyme, contrôle du jeton et CORS", async () => {
   assert.equal((await call("space", undefined, "expire")).status, 401);
   assert.equal((await call("space")).status, 200);
 });
-test("R55 · pas d’appel avec moteur interdit, texte libre ou sans accord", async () => {
+test("R55 : pas d'appel avec moteur interdit, texte libre ou sans accord", async () => {
   const { call, count } = publicFixture();
   const body = {
     request_id: randomUUID(),
@@ -287,7 +290,7 @@ test("R55 · pas d’appel avec moteur interdit, texte libre ou sans accord", as
   assert.equal((await result.json()).simulated, true);
   assert.equal(count(), 1);
 });
-test("R55 · cible erronée, quota et indisponibilité ne déclenchent pas de reprise", async () => {
+test("R55 : cible erronée, quota et indisponibilité ne déclenchent pas de reprise", async () => {
   const { api, call } = publicFixture();
   const body = {
     request_id: randomUUID(),

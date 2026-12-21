@@ -62,7 +62,7 @@ export function createWakeDetector() {
         onListening?.();
       });
       if (label !== "noise" && !hasSignal(spectrum)) {
-        throw new Error("Je n’ai pas entendu de voix. Rapproche-toi du micro et recommence.");
+        throw new Error("Je n'ai pas entendu de voix. Rapproche-toi du micro et recommence.");
       }
       const vector = await (await import("./model")).embed(spectrum);
       signal.throwIfAborted();
@@ -107,7 +107,7 @@ export function createWakeDetector() {
     }
     try {
       const profile = getProfile();
-      if (!profile) throw new Error("Configure le mot d’activation avant de lancer la veille.");
+      if (!profile) throw new Error("Configure le mot d'activation avant de lancer la veille.");
       await prepare();
       const model = await import("./model");
       const listen = await openAudio(signal, fail);

@@ -1,5 +1,5 @@
 // L'accueil ne contient pas de réponse privée en cache. Ne jamais rejouer une requête.
-const cacheName = "nova-offline-v1";
+const cacheName = "nova-offline-v3";
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(cacheName).then((cache) => cache.add("/offline.html")));
 });

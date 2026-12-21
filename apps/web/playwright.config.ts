@@ -6,7 +6,9 @@ const baseURL = isolated ? "http://127.0.0.1:4184" : "http://127.0.0.1:4173";
 export default defineConfig({
   testDir: "./tests",
   workers: isolated ? 1 : 2,
-  testMatch: isolated ? "**/espace.spec.ts" : "**/phase1.spec.ts",
+  testMatch: isolated
+    ? ["**/espace.spec.ts", "**/phase3.spec.ts", "**/phase4.spec.ts"]
+    : "**/phase1.spec.ts",
   reporter: "list",
   use: {
     baseURL,
@@ -20,7 +22,7 @@ export default defineConfig({
     ? {
         command: "node --import tsx src/start.ts",
         cwd: "../private-api",
-        env: { NOVA_PORT: "4184", NOVA_TEST_SERVER: "1" },
+        env: { NOVA_PORT: "4184", NOVA_TEST_SERVER: "1", NOVA_TEST_PLANNER: "1" },
         url: baseURL,
         timeout: 60000,
         reuseExistingServer: false,
